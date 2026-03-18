@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <title>SmartScraper AI — Settings</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f13;
+      color: #e8e8f0;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 32px 16px;
+    }
+
+    .container { width: 100%; max-width: 560px; }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+    .logo-icon {
+      width: 36px; height: 36px;
+      background: linear-gradient(135deg, #7c6af7, #4f9ef8);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+    h1 {
+      font-size: 22px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #a78bfa, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .subtitle { font-size: 12px; color: #666; margin-top: 2px; }
+
+    /* ── Section card ── */
+    .card {
+      background: #16161e;
+      border: 1px solid #2a2a38;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #a78bfa;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Form fields ── */
+    .field { margin-bottom: 16px; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #c4c4d4;
+      margin-bottom: 6px;
+    }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .label-hint { font-size: 11px; color: #666; font-weight: 400; }
+
+    .input-wrap { position: relative; }
+    input[type="password"], input[type="text"] {
+      width: 100%;
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      padding: 10px 42px 10px 12px;
+      color: #e8e8f0;
+      font-size: 13px;
+      font-family: 'Consolas', monospace;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    input:focus { border-color: #7c6af7; }
+    input::placeholder { color: #444; }
+
+    .toggle-vis {
+      position: absolute;
+      right: 10px; top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #666;
+      font-size: 16px;
+      padding: 2px;
+    }
+    .toggle-vis:hover { color: #a78bfa; }
+
+    /* ── Security note ── */
+    .security-note {
+      background: #1a1e2a;
+      border: 1px solid #1d3a5c;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #7aadcf;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+    .security-note strong { color: #60a5fa; }
+
+    /* ── Fallback order ── */
+    .fallback-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .fallback-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background: #1a1a24;
+      border: 1px solid #2a2a38;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    .fallback-num {
+      width: 20px; height: 20px;
+      background: #2a2a38;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #888;
+      flex-shrink: 0;
+    }
+    .fallback-name { font-weight: 600; color: #c4c4d4; flex: 1; }
+    .fallback-model { font-size: 10.5px; color: #666; font-family: monospace; }
+    .fallback-status {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+    }
+    .fallback-status.active { background: #162a1e; color: #4ade80; }
+    .fallback-status.standby { background: #1e1e2e; color: #888; }
+
+    /* ── Buttons ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-save {
+      flex: 1;
+      padding: 11px;
+      background: linear-gradient(135deg, #7c6af7, #4f9ef8);
+      border: none;
+      border-radius: 9px;
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s;
+    }
+    .btn-save:hover { opacity: 0.85; }
+
+    .btn-clear {
+      padding: 11px 18px;
+      background: transparent;
+      border: 1px solid #7f1d1d;
+      border-radius: 9px;
+      color: #f87171;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-clear:hover { background: #2a1616; }
+
+    /* ── Toast notification ── */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(60px);
+      background: #1e2a1e;
+      border: 1px solid #166534;
+      color: #4ade80;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: transform 0.3s, opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+    .toast.error {
+      background: #2a1616;
+      border-color: #7f1d1d;
+      color: #f87171;
+    }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <img id="logoImg" src="../icons/icon48.png" alt="" style="width:36px;height:36px;border-radius:9px;" />
+    <div>
+      <h1>SmartScraper</h1>
+      <div class="subtitle">Settings &mdash; API Keys &amp; Configuration</div>
+    </div>
+  </div>
+
+  <!-- Security note -->
+  <div class="security-note">
+    🔒 <strong>Where are keys stored?</strong>
+    Your keys are saved in <strong>chrome.storage.local</strong> — sandboxed to this extension only.
+    No website or other extension can read them. They persist across browser restarts.
+    For personal use this is safe. Never share your browser profile with others.
+  </div>
+
+  <!-- API Keys card -->
+  <div class="card">
+    <div class="card-title">🔑 API Keys</div>
+
+    <div class="field">
+      <div class="label-row">
+        <label for="geminiKey">Gemini API Key <span style="color:#4ade80;font-size:10px;">(PRIMARY)</span></label>
+        <span class="label-hint">From <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener" style="color:#60a5fa;">aistudio.google.com</a></span>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="geminiKey" placeholder="AIzaSy..." />
+        <button class="toggle-vis" data-target="geminiKey">👁</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label for="hfKey">HuggingFace API Key <span style="color:#fbbf24;font-size:10px;">(FALLBACK)</span></label>
+        <span class="label-hint">From <a href="https://huggingface.co/settings/tokens" target="_blank" rel="noopener" style="color:#60a5fa;">huggingface.co</a></span>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="hfKey" placeholder="hf_..." />
+        <button class="toggle-vis" data-target="hfKey">👁</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <div class="label-row">
+        <label for="groqKey">Groq API Key <span style="color:#f472b6;font-size:10px;">(EXTRACT FALLBACK + NOTES)</span></label>
+        <span class="label-hint">From <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:#60a5fa;">console.groq.com</a></span>
+      </div>
+      <div class="input-wrap">
+        <input type="password" id="groqKey" placeholder="gsk_..." />
+        <button class="toggle-vis" data-target="groqKey">👁</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fallback chain card -->
+  <div class="card">
+    <div class="card-title">🔄 Fallback Chain</div>
+    <ul class="fallback-list">
+      <li class="fallback-item">
+        <span class="fallback-num">1</span>
+        <span class="fallback-name">Gemini Flash</span>
+        <span class="fallback-model">gemini-2.0-flash</span>
+        <span class="fallback-status active">Primary</span>
+      </li>
+      <li class="fallback-item">
+        <span class="fallback-num">2</span>
+        <span class="fallback-name">Groq Llama 3.3</span>
+        <span class="fallback-model">llama-3.1-8b-instant</span>
+        <span class="fallback-status active">Fallback</span>
+      </li>
+      <li class="fallback-item">
+        <span class="fallback-num">3</span>
+        <span class="fallback-name">HF Mistral</span>
+        <span class="fallback-model">Mistral-7B-Instruct-v0.3</span>
+        <span class="fallback-status standby">Standby</span>
+      </li>
+      <li class="fallback-item">
+        <span class="fallback-num">4</span>
+        <span class="fallback-name">HF Zephyr</span>
+        <span class="fallback-model">zephyr-7b-beta</span>
+        <span class="fallback-status standby">Standby</span>
+      </li>
+      <li class="fallback-item">
+        <span class="fallback-num">5</span>
+        <span class="fallback-name">HF Llama 3</span>
+        <span class="fallback-model">Meta-Llama-3-8B-Instruct</span>
+        <span class="fallback-status standby">Standby</span>
+      </li>
+      <li class="fallback-item">
+        <span class="fallback-num">6</span>
+        <span class="fallback-name">Regex Parser</span>
+        <span class="fallback-model">No API needed</span>
+        <span class="fallback-status standby">Last Resort</span>
+      </li>
+    </ul>
+  </div>
+
+  <!-- YouTube settings -->
+  <div class="card">
+    <div class="card-title">🎬 YouTube Extraction</div>
+    <p style="font-size:12px;color:#888;margin-bottom:12px;line-height:1.5;">
+      When on a YouTube video page, the extension can extract the transcript and capture video frames.
+      Frames are analyzed with <strong style="color:#c4c4d4;">Gemini Vision</strong>, then
+      <strong style="color:#c4c4d4;">Groq</strong> generates clean notes (Gemini as fallback).
+    </p>
+    <div class="field">
+      <div class="label-row">
+        <label for="frameCount">Frames to capture</label>
+        <span class="label-hint">Evenly spaced across the video timeline</span>
+      </div>
+      <div class="input-wrap">
+        <input type="text" id="frameCount" placeholder="5" value="5" style="font-family: inherit;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Deep Capture settings -->
+  <div class="card">
+    <div class="card-title">📄 Deep Capture</div>
+    <div class="field">
+      <div class="label-row">
+        <label for="crawlLimit">Max pages to crawl</label>
+        <span class="label-hint">Applies when "Crawl linked pages" is enabled</span>
+      </div>
+      <div class="input-wrap">
+        <input type="text" id="crawlLimit" placeholder="5" value="5" style="font-family: inherit;" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Save / Clear -->
+  <div class="btn-row">
+    <button class="btn-save" id="saveBtn">💾 Save Keys</button>
+    <button class="btn-clear" id="clearBtn">🗑 Clear Keys</button>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="settings.js"></script>
+</body>
+</html>

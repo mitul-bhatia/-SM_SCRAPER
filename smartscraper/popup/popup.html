@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartScraper AI</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 380px;
+      min-height: 220px;
+      font-family: -apple-system, 'Segoe UI', system-ui, sans-serif;
+      background: #0c0c10;
+      color: #e4e4ec;
+    }
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 16px;
+      background: #131318;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .logo img { width: 24px; height: 24px; border-radius: 5px; }
+    .logo-text {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      background: linear-gradient(135deg, #a78bfa, #818cf8);
+    
+      -webkit-text-fill-color: transparent;
+    }
+    .settings-btn {
+      background: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      color: #666;
+      font-size: 15px;
+      width: 30px; height: 30px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      transition: all 0.15s;
+    }
+    .settings-btn:hover { color: #a78bfa; background: rgba(167,139,250,0.08); border-color: rgba(167,139,250,0.15); }
+
+    /* ── Tabs ── */
+    .tabs {
+      display: flex;
+      padding: 0 16px;
+      gap: 2px;
+      background: #131318;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .tab {
+      flex: 1;
+      padding: 10px 0;
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 600;
+      color: #555;
+      text-align: center;
+      position: relative;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tab:hover { color: #999; }
+    .tab.active { color: #a78bfa; }
+    .tab.active::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      left: 12%;
+      right: 12%;
+      height: 2px;
+      background: linear-gradient(90deg, #7c6af7, #818cf8);
+      border-radius: 2px;
+    }
+    .tab-icon { font-size: 13px; }
+
+    /* ── Body ── */
+    .body { padding: 14px 16px; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* ── Model status badge ── */
+    .model-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      font-size: 11px;
+      color: #666;
+      margin-bottom: 12px;
+    }
+    .model-badge .dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #4ade80;
+    }
+    .model-badge.waiting .dot { background: #555; }
+    .model-badge.loading .dot { background: #fbbf24; animation: pulse 1s infinite; }
+    .model-badge.error .dot { background: #f87171; }
+    .model-badge.success .dot { background: #4ade80; }
+    @keyframes pulse { 0%,100% { opacity:1; } 50% { opacity:0.3; } }
+
+    /* ── Primary action buttons ── */
+    .action-btn {
+      width: 100%;
+      padding: 11px;
+      background: linear-gradient(135deg, #7c6af7, #6366f1);
+      border: none;
+      border-radius: 10px;
+      color: white;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      letter-spacing: -0.01em;
+    }
+    .action-btn:hover { opacity: 0.92; }
+    .action-btn:active { transform: scale(0.985); }
+    .action-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .action-btn.secondary {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #c4c4d4;
+    }
+    .action-btn.secondary:hover { background: rgba(255,255,255,0.07); }
+
+    /* ── Crawl toggle ── */
+    .crawl-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 9px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .crawl-label { color: #aaa; display: flex; align-items: center; gap: 6px; }
+    .crawl-hint { font-size: 10px; color: #555; margin-top: 2px; }
+    .toggle {
+      position: relative;
+      width: 36px; height: 20px;
+      background: #2a2a38;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s;
+      border: none;
+      padding: 0;
+    }
+    .toggle.on { background: #7c6af7; }
+    .toggle::after {
+      content: '';
+      position: absolute;
+      top: 3px; left: 3px;
+      width: 14px; height: 14px;
+      background: white;
+      border-radius: 50%;
+      transition: transform 0.2s;
+    }
+    .toggle.on::after { transform: translateX(16px); }
+
+    /* ── Status message ── */
+    .status-msg {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      display: none;
+      line-height: 1.5;
+    }
+    .status-msg.info { background: rgba(96,165,250,0.08); color: #60a5fa; border: 1px solid rgba(96,165,250,0.15); display: block; }
+    .status-msg.success { background: rgba(74,222,128,0.08); color: #4ade80; border: 1px solid rgba(74,222,128,0.15); display: block; }
+    .status-msg.error { background: rgba(248,113,113,0.08); color: #f87171; border: 1px solid rgba(248,113,113,0.15); display: block; }
+    .status-msg.warning { background: rgba(251,191,36,0.08); color: #fbbf24; border: 1px solid rgba(251,191,36,0.15); display: block; }
+
+    /* ── Progress bar ── */
+    .progress-bar {
+      width: 100%;
+      height: 3px;
+      background: rgba(255,255,255,0.04);
+      border-radius: 2px;
+      margin-top: 10px;
+      overflow: hidden;
+      display: none;
+    }
+    .progress-bar.visible { display: block; }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #7c6af7, #818cf8);
+      border-radius: 2px;
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* ── Result preview ── */
+    .result-section {
+      margin-top: 12px;
+      display: none;
+    }
+    .result-section.visible { display: block; }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+    .result-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #555;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .btn-row { display: flex; gap: 6px; }
+    .small-btn {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 6px;
+      color: #a78bfa;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .small-btn:hover { background: rgba(167,139,250,0.1); border-color: rgba(167,139,250,0.2); }
+    .small-btn.copied { color: #4ade80; border-color: rgba(74,222,128,0.3); }
+
+    .result-preview {
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 11px;
+      color: #999;
+      font-family: 'SF Mono', 'Consolas', 'Courier New', monospace;
+      max-height: 200px;
+      overflow-y: auto;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .result-preview::-webkit-scrollbar { width: 3px; }
+    .result-preview::-webkit-scrollbar-track { background: transparent; }
+    .result-preview::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+
+    /* ── Screen Capture section ── */
+    .capture-section {
+      margin-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding-top: 12px;
+    }
+    .capture-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .capture-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      background: rgba(249,115,22,0.1);
+      border: 1px solid rgba(249,115,22,0.2);
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #f97316;
+    }
+    .capture-hint {
+      font-size: 10.5px;
+      color: #666;
+    }
+
+    /* ── No keys warning ── */
+    .no-keys-banner {
+      display: none;
+      background: rgba(251,191,36,0.06);
+      border: 1px solid rgba(251,191,36,0.12);
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-size: 11.5px;
+      color: #d4a017;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .no-keys-banner a { color: #fbbf24; cursor: pointer; text-decoration: underline; }
+
+    /* ── Footer ── */
+    .footer {
+      padding: 8px 16px;
+      border-top: 1px solid rgba(255,255,255,0.04);
+      font-size: 10px;
+      color: #333;
+      text-align: center;
+      letter-spacing: 0.02em;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="logo">
+      <img src="../icons/icon48.png" alt="SmartScraper" />
+      <span class="logo-text">SmartScraper</span>
+    </div>
+    <button class="settings-btn" id="openSettings" title="Settings">⚙</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab active" data-tab="extract">
+      <span class="tab-icon">⚡</span> Extract
+    </button>
+    <button class="tab" data-tab="deepcapture">
+      <span class="tab-icon">📄</span> Deep Capture
+    </button>
+  </div>
+
+  <div class="body">
+
+    <div class="no-keys-banner" id="noKeysBanner">
+      ⚠️ No API keys set. <a id="goToSettings">Open Settings</a> to add your Gemini / Groq / HuggingFace keys.
+    </div>
+
+    <!-- ════ TAB 1: EXTRACT ════ -->
+    <div class="tab-content active" id="tab-extract">
+      <div class="model-badge waiting" id="modelBadge">
+        <span class="dot"></span>
+        <span id="modelName">Ready</span>
+      </div>
+
+      <button class="action-btn" id="extractBtn">
+        <span id="btnIcon">⚡</span>
+        <span id="btnText">Extract Page Data</span>
+      </button>
+
+      <div class="status-msg" id="extractStatus"></div>
+
+      <div class="result-section" id="extractResult">
+        <div class="result-header">
+          <span class="result-label">Extracted JSON</span>
+          <div class="btn-row">
+            <button class="small-btn" id="copyExtractBtn">📋 Copy</button>
+          </div>
+        </div>
+        <div class="result-preview" id="extractPreview"></div>
+      </div>
+    </div>
+
+    <!-- ════ TAB 2: DEEP CAPTURE ════ -->
+    <div class="tab-content" id="tab-deepcapture">
+
+      <div class="crawl-option">
+        <div>
+          <div class="crawl-label">🔗 Crawl linked pages</div>
+          <div class="crawl-hint">Follow same-domain links (up to 5 pages)</div>
+        </div>
+        <button class="toggle" id="crawlToggle" role="switch" aria-checked="false"></button>
+      </div>
+
+      <button class="action-btn" id="deepCaptureBtn">
+        <span id="dcBtnIcon">📄</span>
+        <span id="dcBtnText">Capture Full Context</span>
+      </button>
+
+      <div class="progress-bar" id="dcProgress">
+        <div class="progress-fill" id="dcProgressFill"></div>
+      </div>
+
+      <div class="status-msg" id="dcStatus"></div>
+
+      <div class="result-section" id="dcResult">
+        <div class="result-header">
+          <span class="result-label">Captured Context</span>
+          <div class="btn-row">
+            <button class="small-btn" id="copyDcBtn">📋 Copy</button>
+            <button class="small-btn" id="downloadDcBtn">⬇ .md</button>
+          </div>
+        </div>
+        <div class="result-preview" id="dcPreview"></div>
+      </div>
+    </div>
+
+    <!-- ════ SCREEN CAPTURE (always visible) ════ -->
+    <div class="capture-section">
+      <div class="capture-header">
+        <span class="capture-badge">📸 Screen Capture</span>
+        <span class="capture-hint">OCR what's on screen via Gemini Vision</span>
+      </div>
+
+      <button class="action-btn" id="captureBtn" style="background: linear-gradient(135deg, #dc2626, #f97316);">
+        <span id="capBtnIcon">📸</span>
+        <span id="capBtnText">Capture &amp; Extract Text</span>
+      </button>
+
+      <div class="progress-bar" id="capProgress">
+        <div class="progress-fill" id="capProgressFill"></div>
+      </div>
+
+      <div class="status-msg" id="capStatus"></div>
+
+      <div class="result-section" id="capResult">
+        <div class="result-header">
+          <span class="result-label">Extracted Text</span>
+          <div class="btn-row">
+            <button class="small-btn" id="copyCapBtn">📋 Copy</button>
+            <button class="small-btn" id="formatNotesBtn">📝 Format Notes</button>
+            <button class="small-btn" id="downloadCapBtn">⬇ .md</button>
+          </div>
+        </div>
+        <div class="result-preview" id="capPreview"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="footer">SmartScraper v1.1 &mdash; Personal Use</div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
